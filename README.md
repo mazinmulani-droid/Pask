@@ -106,6 +106,8 @@ Pask/
 
 ## 🚀 Getting Started
 
+**Live demo:** https://pask-v289.onrender.com (free server, the first visit can take a minute)
+
 ### Try it in one minute (no database needed)
 
 ```bash
