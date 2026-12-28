@@ -1,135 +1,72 @@
 /**
- * seed.js — creates many test accounts + 1 server "pask support"
- * Run: node seed.js
+ * Sample accounts, one server and a few messages.
+ * `npm run demo` uses this by itself. To fill your own empty database: npm run seed
  */
-require('dotenv').config();
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'pask_fallback_secret_please_set_env';
-
 const mongoose = require('mongoose');
-const User     = require('./models/User');
-const Server   = require('./models/Server');
-const Channel  = require('./models/Channel');
+const User = require('./models/User');
+const Server = require('./models/Server');
+const Channel = require('./models/Channel');
+const Message = require('./models/Message');
+const { DMConversation, DMMessage } = require('./models/DirectMessage');
 
-// ---------- predefined users (10) ----------
-const PREDEFINED_USERS = [
-  { username: 'nova',    email: 'nova@pask.dev',    bio: 'frontend dev. coffee addict.' },
-  { username: 'ryo',     email: 'ryo@pask.dev',     bio: 'building things at night.' },
-  { username: 'zara',    email: 'zara@pask.dev',    bio: 'designer & color theory nerd.' },
-  { username: 'kael',    email: 'kael@pask.dev',    bio: 'systems engineer. arch linux user.' },
-  { username: 'mira',    email: 'mira@pask.dev',    bio: 'ml researcher. tea over coffee.' },
-  { username: 'dex',     email: 'dex@pask.dev',     bio: 'game dev. pixel art enthusiast.' },
-  { username: 'lyra',    email: 'lyra@pask.dev',    bio: 'open source contributor.' },
-  { username: 'colt',    email: 'colt@pask.dev',    bio: 'devops & infra. k8s fanatic.' },
-  { username: 'senna',   email: 'senna@pask.dev',   bio: 'security researcher.' },
-  { username: 'felix',   email: 'felix@pask.dev',   bio: 'full stack. ship it.' },
+const PASSWORD = 'password123';
+const PEOPLE = [
+  ['nova', 'Frontend developer. Coffee first.', '#e8a245'],
+  ['ryo', 'Builds things at night.', '#4caf7d'],
+  ['zara', 'Designer and colour nerd.', '#6a9fc0'],
+  ['kael', 'Systems engineer.', '#c95f5f'],
+  ['mira', 'Reads papers, drinks tea.', '#9b59b6'],
 ];
 
-// ---------- generate many extra users ----------
-const EXTRA_COUNT = 40; // total will be 50
-
-const BANNER_COLORS = [
-  '#e8a245', '#4caf7d', '#6a9fc0', '#c95f5f',
-  '#9b59b6', '#e67e22', '#1abc9c', '#e91e63',
-  '#3498db', '#f39c12',
-];
-
-const STATUSES = ['online', 'online', 'online', 'idle', 'dnd', 'offline', 'online', 'idle', 'online', 'offline'];
-
-const BIO_PREFIXES = [
-  'enthusiast', 'hacker', 'dreamer', 'builder', 'creator',
-  'explorer', 'thinker', 'tinkerer', 'writer', 'musician'
-];
-
-function getRandomItem(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function generateExtraUsers(count, startIndex) {
-  const users = [];
-  for (let i = 0; i < count; i++) {
-    const num = startIndex + i;
-    users.push({
-      username: `user_${num}`,
-      email: `user_${num}@pask.dev`,
-      bio: `${getRandomItem(BIO_PREFIXES)} · passionate about tech.`,
-    });
-  }
-  return users;
-}
-
-const allUsers = [...PREDEFINED_USERS, ...generateExtraUsers(EXTRA_COUNT, PREDEFINED_USERS.length)];
-
-// ---------- seed ----------
 async function seed() {
-  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/pask123');
-  console.log('✅ MongoDB connected\n');
+  // Never touch a database that already has people in it
+  if (await User.exists({})) throw new Error('The database already has users, so nothing was added.');
 
-  const created = [];
+  const users = await User.create(PEOPLE.map(([username, bio, bannerColor]) => (
+    { username, bio, bannerColor, email: `${username}@pask.dev`, password: PASSWORD }
+  )));
+  const [nova, ryo, zara] = users;
+  nova.friends.push(ryo._id);
+  ryo.friends.push(nova._id);
+  nova.friendRequests.push({ from: zara._id });
+  await Promise.all([nova.save(), ryo.save()]);
 
-  // 1. Create all users
-  for (let i = 0; i < allUsers.length; i++) {
-    const { username, email, bio } = allUsers[i];
-    await User.deleteOne({ $or: [{ username }, { email }] });
-
-    const user = new User({
-      username,
-      email,
-      password: 'password123',
-      bio,
-      status: STATUSES[i % STATUSES.length],
-      bannerColor: BANNER_COLORS[i % BANNER_COLORS.length],
-    });
-    await user.save();
-    created.push(user);
-    console.log(`  👤  ${username}  <${email}>`);
-  }
-
-  // 2. Make first 4 users friends (optional)
-  for (let i = 0; i < 4; i++) {
-    for (let j = i + 1; j < 4; j++) {
-      if (!created[i].friends.includes(created[j]._id)) {
-        created[i].friends.push(created[j]._id);
-        created[j].friends.push(created[i]._id);
-      }
-    }
-  }
-  await Promise.all(created.slice(0, 4).map(u => u.save()));
-
-  // 3. Create ONLY ONE server: "pask support"
-  const serverName = 'pask support';
-  await Server.deleteOne({ name: serverName });
-
-  const owner = created[0];
-  const server = new Server({
-    name: serverName,
-    description: 'Support server for Pask – help, questions, and community.',
-    owner: owner._id,
-    members: created.map((u, i) => ({
-      user: u._id,
-      role: u._id.equals(owner._id) ? 'owner' : (i < 5 ? 'admin' : 'member'),
-    })),
+  const server = await Server.create({
+    name: 'Pask Support',
+    description: 'Questions, ideas and small talk.',
+    owner: nova._id,
+    members: users.map((user, i) => ({ user: user._id, role: i === 0 ? 'owner' : i === 1 ? 'admin' : 'member' })),
   });
-  await server.save();
+  const [general] = await Channel.create([
+    { name: 'general', type: 'text', server: server._id, category: 'Text Channels', position: 0 },
+    { name: 'announcements', type: 'announcement', server: server._id, category: 'Text Channels', position: 1 },
+    { name: 'off-topic', type: 'text', server: server._id, category: 'Text Channels', position: 2 },
+    { name: 'Lounge', type: 'voice', server: server._id, category: 'Voice Channels', position: 0 },
+  ], { ordered: true });
 
-  // 4. Create channels
-  await Channel.deleteMany({ server: server._id });
-  await Channel.insertMany([
-    { name: 'general',      type: 'text',  server: server._id, category: 'Text Channels',  position: 0 },
-    { name: 'announcements',type: 'announcement', server: server._id, category: 'Text Channels', position: 1 },
-    { name: 'off-topic',    type: 'text',  server: server._id, category: 'Text Channels',  position: 2 },
-    { name: 'Support',      type: 'text',  server: server._id, category: 'Text Channels',  position: 3 },
-    { name: 'Lounge',       type: 'voice', server: server._id, category: 'Voice Channels', position: 0 },
-  ]);
+  const minutesAgo = (n) => new Date(Date.now() - n * 60 * 1000);
+  await Message.create([
+    [ryo, 'Morning! The new build is up.', 42],
+    [zara, 'Looks good. Can we make the sidebar a little wider?', 38],
+    [nova, 'Yes, I will do it today.', 35],
+    [ryo, 'Voice room at 5?', 12],
+  ].map(([author, content, ago]) => (
+    { author: author._id, content, channel: general._id, server: server._id, createdAt: minutesAgo(ago) }
+  )));
 
-  console.log(`\n  🖥  Server: "${server.name}" (code: ${server.inviteCode})`);
-  console.log(`     Members: ${server.members.length}`);
-
-  console.log('\n─────────────────────────────────');
-  console.log('All accounts use password: password123');
-  console.log('─────────────────────────────────\n');
-
-  await mongoose.disconnect();
-  console.log('✅ Done!');
+  const chat = await DMConversation.create({ participants: [nova._id, ryo._id] });
+  const note = await DMMessage.create({ conversation: chat._id, author: ryo._id, content: 'Did you see my review?', readBy: [ryo._id] });
+  chat.lastMessage = note._id;
+  await chat.save();
 }
 
-seed().catch(err => { console.error(err); process.exit(1); });
+module.exports = { seed };
+
+if (require.main === module) {
+  require('dotenv').config();
+  mongoose.connect(process.env.MONGO_URL)
+    .then(seed)
+    .then(() => console.log(`Added ${PEOPLE.length} accounts. Password for all: ${PASSWORD}`))
+    .catch((err) => { console.error(err.message); process.exitCode = 1; })
+    .finally(() => mongoose.disconnect());
+}

@@ -11,11 +11,7 @@ import { useDM } from '../context/DMContext'
 import { getSocket } from '../utils/socket'
 import UserProfile from './UserProfile'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const resolveUrl = (url) => {
-  if (!url) return null
-  return url.startsWith('http') ? url : `${API_URL}/${url.replace(/^\//, '')}`
-}
+import { toUrl } from '../utils/api'
 
 const HomeDashboard = () => {
   const { user, logout } = useAuth()
@@ -50,7 +46,7 @@ const HomeDashboard = () => {
       </div>
 
       {/* Main content */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--s1)' }}>
+      <div className="page-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--s1)' }}>
         {/* Top bar */}
         <div style={{ height: 48, borderBottom: '1px solid var(--b)', padding: '0 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
           <span style={{ fontFamily: 'var(--mono)', fontSize: 12, fontWeight: 600, color: 'var(--a)' }}>/ home</span>
@@ -88,8 +84,8 @@ const HomeDashboard = () => {
             <div style={{ height: 52, background: user?.bannerColor || 'var(--a-lo)', position: 'relative' }}>
               <div style={{ position: 'absolute', bottom: -18, left: 14 }}>
                 <div style={{ position: 'relative' }}>
-                  <div className="av" style={{ width: 40, height: 40, fontSize: 13, background: user?.bannerColor ? `${user.bannerColor}22` : 'var(--a-lo)', borderColor: 'var(--s2)', borderWidth: 2, color: user?.bannerColor || 'var(--a)' }}>
-                    {user?.avatar ? <img src={resolveUrl(user.avatar)} alt="" onError={e => e.target.style.display='none'} /> : user?.username?.slice(0, 2).toUpperCase()}
+                  <div className="av" style={{ width: 40, height: 40, fontSize: 13, background: 'var(--s3)', borderColor: 'var(--s2)', borderWidth: 2, color: 'var(--t0)' }}>
+                    {user?.avatar ? <img src={toUrl(user.avatar)} alt="" onError={e => e.target.style.display='none'} /> : user?.username?.slice(0, 2).toUpperCase()}
                   </div>
                 </div>
               </div>
@@ -125,7 +121,7 @@ const HomeDashboard = () => {
                   onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--b)'}
                 >
                   <div className="av" style={{ width: 38, height: 38, fontSize: 12, flexShrink: 0, overflow: 'hidden', padding: 0 }}>
-                    {s.icon ? <img src={resolveUrl(s.icon)} alt={s.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { e.target.style.display='none' }} /> : s.name.slice(0, 2).toUpperCase()}
+                    {s.icon ? <img src={toUrl(s.icon)} alt={s.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => { e.target.style.display='none' }} /> : s.name.slice(0, 2).toUpperCase()}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.name}</div>

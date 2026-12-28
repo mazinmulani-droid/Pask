@@ -1,11 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const Message = require('../models/Message');
-const Channel = require('../models/Channel');
 const auth = require('../middleware/auth');
+const { getChannelFor } = require('../middleware/access');
 
 router.get('/channel/:channelId', auth, async (req, res) => {
   try {
+    if (!await getChannelFor(req.user._id, req.params.channelId))
+      return res.status(403).json({ message: 'Access denied' });
+
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 50;
     const skip = (page - 1) * limit;
@@ -30,14 +33,16 @@ router.get('/channel/:channelId', auth, async (req, res) => {
 
 router.post('/', auth, async (req, res) => {
   try {
-    const { content, channelId, serverId, replyTo } = req.body;
+    const { content, channelId, replyTo } = req.body;
     if (!content?.trim()) return res.status(400).json({ message: 'Content is required' });
+    const channel = await getChannelFor(req.user._id, channelId);
+    if (!channel) return res.status(403).json({ message: 'Access denied' });
 
     const message = new Message({
       content: content.trim(),
       author: req.user._id,
-      channel: channelId,
-      server: serverId,
+      channel: channel._id,
+      server: channel.server,
       replyTo: replyTo || null,
     });
     await message.save();
@@ -54,7 +59,7 @@ router.put('/:id', auth, async (req, res) => {
   try {
     const message = await Message.findById(req.params.id);
     if (!message) return res.status(404).json({ message: 'Message not found' });
-    if (message.author.toString() !== req.user._id.toString())
+    if (String(message.author) !== req.user._id.toString())
       return res.status(403).json({ message: 'Cannot edit others messages' });
 
     message.content = req.body.content;
@@ -72,7 +77,7 @@ router.delete('/:id', auth, async (req, res) => {
   try {
     const message = await Message.findById(req.params.id);
     if (!message) return res.status(404).json({ message: 'Message not found' });
-    if (message.author.toString() !== req.user._id.toString())
+    if (String(message.author) !== req.user._id.toString())
       return res.status(403).json({ message: 'Cannot delete others messages' });
 
     message.isDeleted = true;
@@ -88,6 +93,8 @@ router.post('/:id/react', auth, async (req, res) => {
     const { emoji } = req.body;
     const message = await Message.findById(req.params.id);
     if (!message) return res.status(404).json({ message: 'Message not found' });
+    if (!await getChannelFor(req.user._id, message.channel))
+      return res.status(403).json({ message: 'Access denied' });
 
     const reactionIndex = message.reactions.findIndex(r => r.emoji === emoji);
     if (reactionIndex === -1) {
@@ -104,6 +111,9 @@ router.post('/:id/react', auth, async (req, res) => {
     }
 
     await message.save();
+    await message.populate('author', 'username avatar status');
+    await message.populate('botAuthor', 'name avatar description online');
+    req.app.get('io').to(`channel:${message.channel}`).emit('message:updated', message);
     res.json(message);
   } catch (err) {
     res.status(500).json({ message: err.message });

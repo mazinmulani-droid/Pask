@@ -23,8 +23,8 @@ img { display: block; }
   /* ── Text */
   --t0: #f2f3f5;
   --t1: #b5bac1;
-  --t2: #72767d;
-  --t3: #4e5058;
+  --t2: #9ca1aa;
+  --t3: #8b9099;
 
   /* ── Accent: white/bright */
   --a:    #ffffff;
@@ -115,9 +115,17 @@ html, body, #root {
    ══════════════════════════════════════════════════════════ */
 .app, .app-layout {
   display: flex;
-  height: 100vh;
+  height: 100dvh;
+  padding-top: 54px; /* room for the floating bar (TopBar.jsx) */
   overflow: hidden;
   background: var(--s0);
+}
+
+/* Phones: the panels sit side by side and you swipe between them */
+@media (max-width: 760px) {
+  .app-layout { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .app-layout > * { flex-shrink: 0 !important; scroll-snap-align: end; }
+  .app-layout > .page-main { width: 100vw; flex: none !important; }
 }
 .main-area { flex:1; display:flex; flex-direction:column; min-width:0; }
 
@@ -637,7 +645,7 @@ html, body, #root {
    FRIENDS PANEL
    ══════════════════════════════════════════════════════════ */
 .friends-wrap { display:flex; flex-direction:column; height:100%; min-width:0; background:var(--s5); }
-.friends-top  { border-bottom:1px solid var(--b); flex-shrink:0; background:var(--s5); box-shadow:0 1px 0 rgba(0,0,0,.2); }
+.friends-top  { padding:10px 12px; display:grid; gap:8px; border-bottom:1px solid var(--b); flex-shrink:0; background:var(--s5); box-shadow:0 1px 0 rgba(0,0,0,.2); }
 .friends-head { display:flex; align-items:center; gap:12px; padding:0 20px; height:56px; }
 .friends-head-title { font-size:16px; font-weight:700; color:var(--t0); letter-spacing:-.02em; }
 .friends-head-sep { width:1px; height:22px; background:var(--s6); }
@@ -754,3 +762,9 @@ html, body, #root {
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline:2px solid var(--bh); outline-offset:2px;
 }
+
+/* Sample accounts on the login page */
+.auth-demo { margin-top:18px; padding-top:16px; border-top:1px solid var(--bm); display:flex; flex-wrap:wrap; gap:8px; }
+.auth-demo p { flex-basis:100%; font-size:13px; line-height:1.5; color:var(--t1); }
+.auth-demo button { flex:1; min-height:44px; background:var(--s2); border:1px solid var(--bm); border-radius:var(--r2); color:var(--t0); font-size:14px; font-weight:600; }
+.auth-demo button:hover { border-color:var(--a); }

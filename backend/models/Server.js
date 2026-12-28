@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 
 const serverSchema = new mongoose.Schema({
@@ -44,11 +45,10 @@ const serverSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-serverSchema.pre('save', function (next) {
+serverSchema.pre('save', function () {
   if (!this.inviteCode) {
-    this.inviteCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+    this.inviteCode = crypto.randomBytes(5).toString('hex').toUpperCase();
   }
-  next();
 });
 
 module.exports = mongoose.model('Server', serverSchema);

@@ -4,8 +4,7 @@ import { useDialog } from '../ui/Dialog'
 import { useToast }  from '../ui/Toast'
 import api from '../../utils/api'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = p => p ? (p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`) : null
+import { toUrl } from '../../utils/api'
 
 /* ── constants ──────────────────────────────────────────── */
 const STATUS = {

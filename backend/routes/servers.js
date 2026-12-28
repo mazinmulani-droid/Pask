@@ -7,6 +7,8 @@ const Server  = require('../models/Server');
 const Channel = require('../models/Channel');
 const User    = require('../models/User');
 const auth    = require('../middleware/auth');
+const IMAGE_TYPES = require('../middleware/images');
+const { closeLiveUpdates } = require('../middleware/access');
 
 /* ── server icon upload ────────────────────────────────── */
 const iconStorage = multer.diskStorage({
@@ -16,22 +18,21 @@ const iconStorage = multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.png';
-    cb(null, `icon_${req.params.id}_${Date.now()}${ext}`);
+    cb(null, `icon_${req.params.id}_${Date.now()}${IMAGE_TYPES[file.mimetype]}`);
   },
 });
 const iconUpload = multer({
   storage: iconStorage,
   limits: { fileSize: 4 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const ok = ['image/jpeg','image/png','image/webp','image/gif'].includes(file.mimetype);
+    const ok = file.mimetype in IMAGE_TYPES;
     cb(ok ? null : new Error('Images only'), ok);
   },
 });
 
 /* ── helpers ───────────────────────────────────────────── */
 const isOwnerOrAdmin = (server, userId) => {
-  const m = server.members.find(m => m.user?.toString() === userId.toString());
+  const m = server.members.find(m => !m.isBanned && m.user?.toString() === userId.toString());
   return m?.role === 'owner' || m?.role === 'admin' || server.owner?.toString() === userId.toString();
 };
 const isOwner = (server, userId) =>
@@ -43,7 +44,7 @@ const isOwner = (server, userId) =>
 // GET  /api/servers
 router.get('/', auth, async (req, res) => {
   try {
-    const servers = await Server.find({ 'members.user': req.user._id })
+    const servers = await Server.find({ members: { $elemMatch: { user: req.user._id, isBanned: { $ne: true } } } })
       .populate('owner', 'username avatar').lean();
     res.json(servers);
   } catch (err) { res.status(500).json({ message: err.message }); }
@@ -76,7 +77,7 @@ router.get('/:id', auth, async (req, res) => {
       .populate('members.user', 'username avatar status bannerColor')
       .populate('members.roles');
     if (!server) return res.status(404).json({ message: 'Server not found' });
-    const isMember = server.members.some(m => m.user?._id?.toString() === req.user._id.toString());
+    const isMember = server.members.some(m => !m.isBanned && m.user?._id?.toString() === req.user._id.toString());
     if (!isMember) return res.status(403).json({ message: 'Access denied' });
     const bots = await Bot.find({ guilds: server._id }).select('-token');
     const obj = server.toObject();
@@ -170,6 +171,7 @@ router.post('/:id/leave', auth, async (req, res) => {
       return res.status(400).json({ message: 'You are the owner. Transfer ownership or delete the server first.' });
 
     await Server.updateOne({ _id: server._id }, { $pull: { members: { user: req.user._id } } });
+    await closeLiveUpdates(req.app.get('io'), req.user._id, server._id);
     res.json({ message: 'Left server' });
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
@@ -199,7 +201,9 @@ router.post('/join/:inviteCode', auth, async (req, res) => {
   try {
     const server = await Server.findOne({ inviteCode: req.params.inviteCode.toUpperCase() });
     if (!server) return res.status(404).json({ message: 'Invalid invite code' });
-    if (server.members.some(m => m.user?.toString() === req.user._id.toString()))
+    const existing = server.members.find(m => m.user?.toString() === req.user._id.toString());
+    if (existing?.isBanned) return res.status(403).json({ message: 'You are banned from this server' });
+    if (existing)
       return res.status(400).json({ message: 'Already a member' });
     server.members.push({ user: req.user._id, role: 'member' });
     await server.save();

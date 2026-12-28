@@ -31,9 +31,10 @@
 - [Roadmap](#-roadmap)
 - [Author](#-author)
 - [License](#-license)
-- ## Overview
 
-PASK re-creates- the core experience of a modern chat platform — servers, channels, DMs, voice, roles, and bots — from the ground up. It exists as a hands-on exercise in wiring together the pieces that make realtime apps tick: socket architecture, permission systems, WebRTC signaling, and a token-based bot gateway, all on a standard MERN foundation.
+## Overview
+
+PASK re-creates the core experience of a modern chat platform — servers, channels, DMs, voice, roles, and bots — from the ground up. It exists as a hands-on exercise in wiring together the pieces that make realtime apps tick: socket architecture, permission systems, WebRTC signaling, and a token-based bot gateway, all on a standard MERN foundation.
 
 ## ✨ Features
 
@@ -87,9 +88,9 @@ One Socket.IO layer handles three concerns: chat events, WebRTC signaling for vo
 ## 📁 Project Structure
 
 ```
-PaskDiscord-main/
+Pask/
 ├── backend/
-│   ├── middleware/     # auth & permission checks
+│   ├── middleware/     # login, permissions, and access.js: who may open which chat
 │   ├── models/         # Mongoose schemas (User, Server, Channel, Message, Role, Bot, DirectMessage)
 │   ├── routes/         # REST API endpoints
 │   ├── socket/         # Socket.IO handlers (chat/voice + bot gateway)
@@ -104,6 +105,17 @@ PaskDiscord-main/
 ```
 
 ## 🚀 Getting Started
+
+### Try it in one minute (no database needed)
+
+```bash
+npm --prefix backend install
+npm --prefix frontend install
+npm --prefix frontend run build
+npm --prefix backend run demo
+```
+
+Open http://localhost:8080 and choose **Enter as nova**. Open a private window as **ryo** to see live chat. The demo uses a temporary database, so everything resets when it stops.
 
 ### Prerequisites
 - Node.js 18+
@@ -129,14 +141,23 @@ npm run dev
 
 The frontend dev server runs on `http://localhost:3000` and proxies API/socket requests to the backend on `http://localhost:8080`.
 
-### 3. Seed demo data (optional)
+### 3. Sample data (optional)
 
 ```bash
 cd backend
-node seed.js
+npm run seed
 ```
 
-This creates ~50 demo accounts (password: `password123`) and a single demo server, so you can explore the app without manually creating everything.
+Adds 5 accounts (password: `password123`), one server and a few messages. It stops if the database already has users.
+
+### 4. Tests
+
+```bash
+cd backend
+npm test
+```
+
+Starts the real server with a temporary database and tries to break in: strangers reading messages, banned members, bad events and unsafe uploads.
 
 ## ⚙️ Environment Variables
 

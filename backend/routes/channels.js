@@ -9,7 +9,7 @@ router.get('/server/:serverId', auth, async (req, res) => {
   try {
     const server = await Server.findById(req.params.serverId);
     if (!server) return res.status(404).json({ message: 'Server not found' });
-    const isMember = server.members.some(m => m.user?.toString() === req.user._id.toString());
+    const isMember = server.members.some(m => !m.isBanned && m.user?.toString() === req.user._id.toString());
     if (!isMember) return res.status(403).json({ message: 'Access denied' });
     const channels = await Channel.find({ server: req.params.serverId }).sort({ position: 1 });
     res.json(channels);
@@ -22,7 +22,7 @@ router.post('/', auth, async (req, res) => {
     const { name, type, serverId, category, topic } = req.body;
     const server = await Server.findById(serverId);
     if (!server) return res.status(404).json({ message: 'Server not found' });
-    const member = server.members.find(m => m.user?.toString() === req.user._id.toString());
+    const member = server.members.find(m => !m.isBanned && m.user?.toString() === req.user._id.toString());
     if (!member || !['owner', 'admin'].includes(member.role))
       return res.status(403).json({ message: 'Insufficient permissions' });
 
@@ -39,7 +39,7 @@ router.put('/:id', auth, async (req, res) => {
     const channel = await Channel.findById(req.params.id);
     if (!channel) return res.status(404).json({ message: 'Channel not found' });
     const server = await Server.findById(channel.server);
-    const member = server.members.find(m => m.user?.toString() === req.user._id.toString());
+    const member = server.members.find(m => !m.isBanned && m.user?.toString() === req.user._id.toString());
     if (!member || !['owner', 'admin'].includes(member.role))
       return res.status(403).json({ message: 'Insufficient permissions' });
 
@@ -57,13 +57,13 @@ router.put('/reorder/:serverId', auth, async (req, res) => {
   try {
     const server = await Server.findById(req.params.serverId);
     if (!server) return res.status(404).json({ message: 'Server not found' });
-    const member = server.members.find(m => m.user?.toString() === req.user._id.toString());
+    const member = server.members.find(m => !m.isBanned && m.user?.toString() === req.user._id.toString());
     if (!member || !['owner', 'admin'].includes(member.role))
       return res.status(403).json({ message: 'Insufficient permissions' });
 
     const { order } = req.body; // [{ id, position }]
     await Promise.all(order.map(({ id, position }) =>
-      Channel.findByIdAndUpdate(id, { position })
+      Channel.updateOne({ _id: id, server: server._id }, { position })
     ));
     res.json({ message: 'Reordered' });
   } catch (err) { res.status(500).json({ message: err.message }); }
@@ -75,7 +75,7 @@ router.delete('/:id', auth, async (req, res) => {
     const channel = await Channel.findById(req.params.id);
     if (!channel) return res.status(404).json({ message: 'Channel not found' });
     const server = await Server.findById(channel.server);
-    const member = server.members.find(m => m.user?.toString() === req.user._id.toString());
+    const member = server.members.find(m => !m.isBanned && m.user?.toString() === req.user._id.toString());
     if (!member || !['owner', 'admin'].includes(member.role))
       return res.status(403).json({ message: 'Insufficient permissions' });
     await channel.deleteOne();

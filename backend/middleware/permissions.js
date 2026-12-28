@@ -9,7 +9,7 @@ const Role = require('../models/Role');
  */
 const getEffectivePermissions = async (server, userId) => {
   const member = server.members.find(
-    m => m.user?._id?.toString() === userId || m.user?.toString() === userId
+    m => !m.isBanned && (m.user?._id?.toString() === userId || m.user?.toString() === userId)
   );
   if (!member) return null;
 

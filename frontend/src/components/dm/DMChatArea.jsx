@@ -4,8 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { getSocket } from '../../utils/socket'
 import api from '../../utils/api'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = p => p ? (p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`) : null
+import { toUrl } from '../../utils/api'
 
 const Avatar = ({ user, size = 36 }) => (
   <div style={{
@@ -126,7 +125,7 @@ const DMChatArea = ({ conversation }) => {
   }, [])
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, background: 'var(--bg-tertiary)' }}>
+    <div className="page-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, background: 'var(--bg-tertiary)' }}>
       {/* Header */}
       <div style={{
         height: 52, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 10,

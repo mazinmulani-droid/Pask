@@ -2,14 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { getSocket } from '../../utils/socket'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+import { toUrl } from '../../utils/api'
 
-// Fix avatar URL — avatar stored as "/uploads/avatars/x.jpg"
-const toUrl = (p) => {
-  if (!p) return null
-  if (p.startsWith('http')) return p
-  return `${API_URL}/${p.replace(/^\//, '')}`  // remove leading slash then join
-}
 
 /* ── CSS injected once ──────────────────────────────────── */
 const CSS = `
@@ -267,9 +261,11 @@ const VoiceRoom = ({ channel, server, onLeave }) => {
   }, [])
 
   /* local mic + VAD */
-  const setupMic = useCallback(async () => {
+  const setupMic = useCallback(async (isOpen) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // The person may have left while the browser was asking for permission
+      if (!isOpen()) return stream.getTracks().forEach(t => t.stop())
       localRef.current = stream
       const ctx = new AudioContext()
       const ana = ctx.createAnalyser(); ana.fftSize = 256
@@ -296,6 +292,7 @@ const VoiceRoom = ({ channel, server, onLeave }) => {
       const buf = new Uint8Array(ana.frequencyBinCount)
       const tick = () => {
         ana.getByteFrequencyData(buf)
+        if (ctx.state === 'closed') return
         setVolumes(p => ({ ...p, [peerId]: Math.min(buf.reduce((a,b)=>a+b,0)/buf.length/80, 1) }))
         requestAnimationFrame(tick)
       }
@@ -326,8 +323,8 @@ const VoiceRoom = ({ channel, server, onLeave }) => {
   useEffect(() => {
     if (!channel || !socket) return
     let alive = true
-    setupMic().then(() => {
-      if (alive) socket.emit('voice:join', { channelId: channel._id, serverId: server._id })
+    setupMic(() => alive).then(() => {
+      if (alive) socket.emit('voice:join', { channelId: channel._id })
     })
 
     socket.on('voice:members', ({ channelId, members: m }) => {
@@ -380,13 +377,16 @@ const VoiceRoom = ({ channel, server, onLeave }) => {
       ;['voice:members','voice:existingPeers','voice:offer','voice:answer',
         'voice:ice','voice:userJoined','voice:userLeft','voice:stateChange']
         .forEach(ev => socket.off(ev))
+
+      // Leaving in any way (button, other channel, sign out) ends the call and turns the microphone off
+      socket.emit('voice:leave')
+      cancelAnimationFrame(rafRef.current)
+      localRef.current?.getTracks().forEach(t => t.stop())
+      Object.values(peersRef.current).forEach(pc => pc.close())
+      Object.values(ctxRef.current).forEach(c => c.close().catch(()=>{}))
+      localRef.current = null; peersRef.current = {}; ctxRef.current = {}
     }
   }, [channel._id, server._id])
-
-  useEffect(() => () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    Object.values(ctxRef.current).forEach(c => c.close().catch(()=>{}))
-  }, [])
 
   const toggleMute = () => {
     const v = !muted; setMuted(v)
@@ -403,16 +403,6 @@ const VoiceRoom = ({ channel, server, onLeave }) => {
     Object.values(streams).forEach(s => s.getAudioTracks().forEach(t => { t.enabled = !v }))
     socket.emit('voice:deafen', { channelId: channel._id, deafened: v })
   }
-  const handleLeave = () => {
-    socket.emit('voice:leave', { channelId: channel._id, serverId: server._id })
-    if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    localRef.current?.getTracks().forEach(t => t.stop())
-    Object.values(peersRef.current).forEach(pc => pc.close())
-    Object.values(ctxRef.current).forEach(c => c.close().catch(()=>{}))
-    peersRef.current = {}; ctxRef.current = {}
-    onLeave?.()
-  }
-
   const myVol = muted ? 0 : (volumes[myId] || 0)
 
   return (
@@ -590,7 +580,7 @@ const VoiceRoom = ({ channel, server, onLeave }) => {
 
         {/* Leave */}
         <Pill
-          onClick={handleLeave} danger
+          onClick={onLeave} danger
           iconOn="📵" label="Leave"
         />
       </div>

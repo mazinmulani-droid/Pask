@@ -8,8 +8,7 @@ import { useAuth }     from '../../context/AuthContext'
 import api             from '../../utils/api'
 import { getSocket }   from '../../utils/socket'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = p => p ? (p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`) : null
+import { toUrl } from '../../utils/api'
 
 const STATUS_COLOR = { online:'#23a55a', idle:'#f0b232', dnd:'#f23f43', offline:'#80848e' }
 
@@ -380,6 +379,7 @@ const TopBar = () => {
   const BTNS = [
     {
       key: 'friends',
+      label: 'Friends',
       icon: (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
@@ -389,6 +389,7 @@ const TopBar = () => {
     },
     {
       key: 'messages',
+      label: 'Messages',
       icon: (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -397,6 +398,7 @@ const TopBar = () => {
     },
     {
       key: 'notifs',
+      label: 'Notifications',
       icon: (
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -418,7 +420,7 @@ const TopBar = () => {
       <div
         ref={barRef}
         style={{
-          position: 'fixed', top: 10, right: 16, zIndex: 2000,
+          position: 'fixed', top: 5, right: 16, zIndex: 2000,
           display: 'flex', alignItems: 'center', gap: 2,
           background: 'var(--s2)',
           border: '1px solid var(--bm)',
@@ -432,7 +434,7 @@ const TopBar = () => {
             key={b.key}
             className={`tb-btn${open===b.key?' active':''}`}
             onClick={() => toggle(b.key)}
-            title={b.key}
+            title={b.label} aria-label={b.label}
           >
             {b.icon}
           </button>

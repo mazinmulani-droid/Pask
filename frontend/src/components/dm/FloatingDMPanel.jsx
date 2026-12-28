@@ -9,8 +9,7 @@ import { useDM }        from '../../context/DMContext'
 import { getSocket }    from '../../utils/socket'
 import api              from '../../utils/api'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = p => p ? (p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`) : null
+import { toUrl } from '../../utils/api'
 
 /* ── Avatar ─────────────────────────────────────────────── */
 const Av = ({ src, name, size = 32, color = 'var(--a)', bg = 'var(--a-lo)', border = 'var(--bm)', status = null, isBot = false }) => (

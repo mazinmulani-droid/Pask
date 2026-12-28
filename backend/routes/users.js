@@ -9,8 +9,9 @@ router.get('/search', auth, async (req, res) => {
   try {
     const { q } = req.query;
     if (!q) return res.json([]);
+    const text = String(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // search for the text itself, not as a pattern
     const users = await User.find({
-      username: { $regex: q, $options: 'i' },
+      username: { $regex: text, $options: 'i' },
       _id: { $ne: req.user._id },
     }).select('username avatar status bio').limit(10);
     res.json(users);
@@ -49,7 +50,7 @@ router.put('/me', auth, async (req, res) => {
       if (exists) return res.status(400).json({ message: 'Username already taken' });
     }
 
-    const user = await User.findByIdAndUpdate(req.user._id, updates, { new: true })
+    const user = await User.findByIdAndUpdate(req.user._id, updates, { returnDocument: 'after', runValidators: true })
       .select('-password')
       .populate('friends', 'username avatar status');
     res.json(user);
@@ -83,7 +84,7 @@ router.put('/me/password', auth, async (req, res) => {
 router.get('/:id', auth, async (req, res) => {
   try {
     const user = await User.findById(req.params.id)
-      .select('-password -email -friendRequests')
+      .select('-password -email -friendRequests -blockedUsers')
       .populate('friends', 'username avatar status');
     if (!user) return res.status(404).json({ message: 'User not found' });
 

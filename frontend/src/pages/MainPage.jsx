@@ -4,6 +4,7 @@ import { ServerProvider, useServer } from '../context/ServerContext'
 import ServerListSidebar from '../components/sidebar/ServerListSidebar'
 import ChannelSidebar    from '../components/sidebar/ChannelSidebar'
 import ChatArea          from '../components/chat/ChatArea'
+import VoiceRoom         from '../components/voice/VoiceRoom'
 import MembersSidebar    from '../components/server/MembersSidebar'
 import CreateServerModal from '../components/server/CreateServerModal'
 import { useServerList } from '../context/ServerListContext'
@@ -47,9 +48,10 @@ const Inner = () => {
         />
       )}
 
-      <div style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, height:'100%', overflow:'hidden' }}>
-        {/* DM toggle button in chat topbar is inside ChatArea header — injected globally */}
-        <ChatArea channel={active} server={server}/>
+      <div className="page-main" style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, height:'100%', overflow:'hidden' }}>
+        {active?.type === 'voice'
+          ? <VoiceRoom key={active._id} channel={active} server={server} onLeave={() => selectChannel(channels.find(c => c.type !== 'voice'))}/>
+          : <ChatArea channel={active} server={server}/>}
       </div>
 
       {server && <MembersSidebar members={server.members || []} bots={server.bots || []}/>}

@@ -8,8 +8,7 @@ import UserPopup from '../ui/UserPopup'
 import { useDM }  from '../../context/DMContext'
 import BotPopup  from '../ui/BotPopup'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = p => p ? (p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`) : null
+import { toUrl } from '../../utils/api'
 
 const Avatar = ({ user, size = 36, isBot = false, botData = null }) => {
   const src = isBot ? toUrl(botData?.avatar) : toUrl(user?.avatar)

@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
     if (token) {
       api.get('/auth/me')
         .then(res => {
-          setUser(res.data)
+          setUser({ ...res.data, status: 'online' }) // connecting below makes us online
           initSocket(token)
         })
         .catch((err) => {

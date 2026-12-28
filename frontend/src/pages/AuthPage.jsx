@@ -1,14 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import api from '../utils/api'
 
 const AuthPage = () => {
   const [mode, setMode]   = useState('login')
   const [form, setForm]   = useState({ username: '', email: '', password: '' })
   const [err,  setErr]    = useState('')
   const [busy, setBusy]   = useState(false)
+  const [demo, setDemo]   = useState(false)
   const { login, register } = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    api.get('/health').then(res => setDemo(res.data.demo)).catch(() => {})
+  }, [])
+
+  const enterDemo = async (name) => {
+    setErr(''); setBusy(true)
+    try { await login(`${name}@pask.dev`, 'password123'); navigate('/') }
+    catch (e) { setErr(e.response?.data?.message || 'Something went wrong') }
+    finally { setBusy(false) }
+  }
 
   const submit = async (e) => {
     e.preventDefault(); setErr(''); setBusy(true)
@@ -53,6 +66,15 @@ const AuthPage = () => {
             </button>
           </div>
         </form>
+
+        {demo && (
+          <div className="auth-demo">
+            <p>Just looking? Use a sample account. Open a second browser as the other person to see live chat.</p>
+            {['nova', 'ryo'].map(name => (
+              <button key={name} type="button" className="btn-sec" disabled={busy} onClick={() => enterDemo(name)}>Enter as {name}</button>
+            ))}
+          </div>
+        )}
 
         <div className="auth-switch">
           {mode === 'login'

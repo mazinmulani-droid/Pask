@@ -1,11 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const resolveUrl = (url) => {
-  if (!url) return null
-  return url.startsWith('http') ? url : `${API_URL}/${url.replace(/^\//, '')}`
-}
+import { toUrl } from '../../utils/api'
 
 const StatusDot = ({ status }) => {
   const c = { online: 'var(--ok)', idle: 'var(--warn)', dnd: 'var(--err)', offline: 'var(--t2)' }
@@ -64,7 +60,7 @@ const ServerListSidebar = ({ servers, activeServerId, onSelectServer, onCreateSe
           onClick={() => onSelectServer(s._id)}
           title={s.name}
         >
-          {s.icon ? <img src={resolveUrl(s.icon)} alt={s.name} onError={e => { e.target.style.display='none'; e.target.parentNode.dataset.fallback = s.name.slice(0,2).toUpperCase() }} /> : s.name.slice(0, 2).toUpperCase()}
+          {s.icon ? <img src={toUrl(s.icon)} alt={s.name} onError={e => { e.target.style.display='none'; e.target.parentNode.dataset.fallback = s.name.slice(0,2).toUpperCase() }} /> : s.name.slice(0, 2).toUpperCase()}
         </button>
       ))}
 
@@ -80,7 +76,7 @@ const ServerListSidebar = ({ servers, activeServerId, onSelectServer, onCreateSe
         title="My Profile"
       >
         {user?.avatar
-          ? <img src={resolveUrl(user.avatar)} alt="" onError={e => { e.target.style.display='none' }} />
+          ? <img src={toUrl(user.avatar)} alt="" onError={e => { e.target.style.display='none' }} />
           : user?.username?.slice(0, 2).toUpperCase()}
         <StatusDot status={user?.status || 'online'} />
       </div>

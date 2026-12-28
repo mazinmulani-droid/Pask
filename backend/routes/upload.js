@@ -4,6 +4,7 @@ const path    = require('path');
 const fs      = require('fs');
 const User    = require('../models/User');
 const auth    = require('../middleware/auth');
+const IMAGE_TYPES = require('../middleware/images');
 
 const router = express.Router();
 
@@ -15,16 +16,13 @@ const mkStorage = (subdir) => multer.diskStorage({
     cb(null, dir);
   },
   filename: (req, file, cb) => {
-    const ext = (['.jpg','.jpeg','.png','.webp','.gif'].includes(
-      path.extname(file.originalname).toLowerCase()
-    ) ? path.extname(file.originalname).toLowerCase() : '.jpg');
+    const ext = IMAGE_TYPES[file.mimetype];
     cb(null, `${subdir.replace('/','-')}_${req.user._id}_${Date.now()}${ext}`);
   },
 });
 
 const imageFilter = (req, file, cb) => {
-  const allowed = ['image/jpeg','image/png','image/webp','image/gif'];
-  if (!allowed.includes(file.mimetype)) {
+  if (!(file.mimetype in IMAGE_TYPES)) {
     return cb(new multer.MulterError('LIMIT_UNEXPECTED_FILE', 'Only JPEG/PNG/WebP/GIF allowed'));
   }
   cb(null, true);
@@ -66,7 +64,7 @@ router.post('/avatar', auth, (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { avatar: avatarUrl },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-password');
 
     res.json({ avatarUrl, user });
@@ -81,7 +79,7 @@ router.delete('/avatar', auth, async (req, res) => {
     const user = await User.findById(req.user._id);
     deleteFile(user.avatar);
     const updated = await User.findByIdAndUpdate(
-      req.user._id, { avatar: null }, { new: true }
+      req.user._id, { avatar: null }, { returnDocument: 'after' }
     ).select('-password');
     res.json({ user: updated });
   } catch (err) {

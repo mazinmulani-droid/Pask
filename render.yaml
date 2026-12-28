@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: pask
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend ci && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
+    # Demo mode: sample accounts in a temporary database, wiped on every restart.
+    # For real use: "node backend/server.js" with MONGO_URL and JWT_SECRET set.
+    startCommand: node backend/server.js --demo
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Keeps the temporary database program inside the project folder
+      - key: MONGOMS_DOWNLOAD_DIR
+        value: /opt/render/project/src/.mongodb

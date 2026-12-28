@@ -4,6 +4,7 @@ const Role = require('../models/Role');
 const Server = require('../models/Server');
 const auth = require('../middleware/auth');
 const { requirePermission, getEffectivePermissions } = require('../middleware/permissions');
+const { closeLiveUpdates } = require('../middleware/access');
 
 // GET /api/roles/server/:serverId — list all roles in a server
 router.get('/server/:serverId', auth, async (req, res) => {
@@ -11,7 +12,7 @@ router.get('/server/:serverId', auth, async (req, res) => {
     const server = await Server.findById(req.params.serverId);
     if (!server) return res.status(404).json({ message: 'Server not found' });
 
-    const isMember = server.members.some(m => m.user?.toString() === req.user._id.toString());
+    const isMember = server.members.some(m => !m.isBanned && m.user?.toString() === req.user._id.toString());
     if (!isMember) return res.status(403).json({ message: 'Access denied' });
 
     const roles = await Role.find({ server: req.params.serverId }).sort({ position: -1 });
@@ -74,7 +75,7 @@ router.put('/reorder/:serverId', auth, async (req, res) => {
 
     const { order } = req.body; // [{ id, position }]
     await Promise.all(order.map(({ id, position }) =>
-      Role.findByIdAndUpdate(id, { position })
+      Role.updateOne({ _id: id, server: server._id }, { position })
     ));
     res.json({ message: 'Reordered' });
   } catch (err) {
@@ -184,6 +185,7 @@ router.post('/kick/:serverId/:userId', auth, requirePermission('kickMembers'), a
     if (target.role === 'owner') return res.status(403).json({ message: 'Cannot kick the owner' });
 
     await Server.updateOne({ _id: server._id }, { $pull: { members: { user: targetId } } });
+    await closeLiveUpdates(req.app.get('io'), targetId, server._id);
     res.json({ message: 'Member kicked' });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -204,6 +206,7 @@ router.post('/ban/:serverId/:userId', auth, requirePermission('banMembers'), asy
     target.bannedAt = new Date();
     target.bannedReason = reason || '';
     await server.save();
+    await closeLiveUpdates(req.app.get('io'), targetId, server._id);
     res.json({ message: 'Member banned' });
   } catch (err) {
     res.status(500).json({ message: err.message });

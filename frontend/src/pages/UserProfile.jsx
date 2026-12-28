@@ -4,8 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useToast }  from '../components/ui/Toast'
 import api from '../utils/api'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = p => p ? (p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`) : null
+import { toUrl } from '../utils/api'
 
 /* ── constants ─────────────────────────────────────────── */
 const STATUS_META = {
@@ -135,7 +134,7 @@ const { io } = require('socket.io-client')
 // ── Config ─────────────────────────────────────────────
 const TOKEN   = '${token || 'YOUR_BOT_TOKEN_HERE'}'
 const PREFIX  = '${bot.prefix}'
-const GATEWAY = process.env.PASK_URL || 'http://localhost:5000'
+const GATEWAY = process.env.PASK_URL || 'http://localhost:8080'
 
 // ── Connect to PASK Gateway ────────────────────────────
 const bot = io(\`\${GATEWAY}/bot-gateway\`, {

@@ -5,6 +5,7 @@ const auth    = require('../middleware/auth')
 const multer  = require('multer')
 const path    = require('path')
 const fs      = require('fs')
+const IMAGE_TYPES = require('../middleware/images')
 
 /* ── Bot avatar upload ─────────────────────────────────── */
 const botAvatarStorage = multer.diskStorage({
@@ -14,15 +15,14 @@ const botAvatarStorage = multer.diskStorage({
     cb(null, dir)
   },
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase() || '.png'
-    cb(null, `botav_${req.params.id}_${Date.now()}${ext}`)
+    cb(null, `botav_${req.params.id}_${Date.now()}${IMAGE_TYPES[file.mimetype]}`)
   },
 })
 const botAvatarUpload = multer({
   storage: botAvatarStorage,
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) cb(null, true)
+    if (file.mimetype in IMAGE_TYPES) cb(null, true)
     else cb(new Error('Images only'))
   },
 })
@@ -67,7 +67,7 @@ router.put('/:id', auth, async (req, res) => {
     const bot = await Bot.findOneAndUpdate(
       { _id: req.params.id, owner: req.user._id },
       { name, prefix, description },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('-token')
     if (!bot) return res.status(404).json({ message: 'Bot not found' })
     res.json(bot)
@@ -160,7 +160,7 @@ router.post('/:id/add-to-server', auth, async (req, res) => {
     if (!server) return res.status(404).json({ message: 'Server not found' })
 
     // Check user is owner or admin of the server
-    const member = server.members.find(m => m.user.toString() === req.user._id.toString())
+    const member = server.members.find(m => !m.isBanned && m.user?.toString() === req.user._id.toString())
     if (!member || !['owner', 'admin'].includes(member.role)) {
       return res.status(403).json({ message: 'You must be an admin or owner to add bots' })
     }

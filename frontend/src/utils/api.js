@@ -1,10 +1,18 @@
 import axios from 'axios'
 
-const BACKEND_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080')
-  .replace(/\/api\/?$/, '')  // strip a trailing /api if present in the env var
+// In production one server gives out both the pages and the API, so the address is the page's own.
+export const API_URL = (import.meta.env.VITE_API_URL
+  || (import.meta.env.DEV ? 'http://localhost:8080' : window.location.origin))
+  .replace(/\/(api\/?)?$/, '')
+
+/** Full address of an uploaded picture, or null if there is none. */
+export const toUrl = (path) => {
+  if (!path) return null
+  return path.startsWith('http') ? path : `${API_URL}/${path.replace(/^\//, '')}`
+}
 
 const api = axios.create({
-  baseURL: `${BACKEND_URL}/api`,
+  baseURL: `${API_URL}/api`,
   withCredentials: true,
 })
 
@@ -17,14 +25,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    if (err.response?.status === 401 && window.location.pathname !== '/login') {
       localStorage.removeItem('pask_token')
       window.location.href = '/login'
     }
     return Promise.reject(err)
-    
   }
 )
-
 
 export default api

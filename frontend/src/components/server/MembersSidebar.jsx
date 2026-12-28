@@ -2,11 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import UserPopup from '../ui/UserPopup'
 import BotPopup  from '../ui/BotPopup'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const toUrl = (p) => {
-  if (!p) return null
-  return p.startsWith('http') ? p : `${API_URL}/${p.replace(/^\//, '')}`
-}
+import { toUrl } from '../../utils/api'
 
 const ROLE_STYLE = {
   owner:     { bg:'rgba(212,168,67,.13)',  color:'#d4a843', label:'Owner' },

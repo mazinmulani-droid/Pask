@@ -1,6 +1,16 @@
 require('dotenv').config();
 
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'pask_fallback_secret_please_set_env';
+// `npm run demo` needs no setup: a temporary database and sample accounts.
+const DEMO = process.argv.includes('--demo');
+if (DEMO) process.env.JWT_SECRET = require('crypto').randomBytes(32).toString('hex');
+
+for (const name of DEMO ? [] : ['MONGO_URL', 'JWT_SECRET']) {
+  if (!process.env[name]) {
+    console.error(`❌ ${name} is missing. Set it in backend/.env, or run "npm run demo".`);
+    process.exit(1);
+  }
+}
+
 process.env.CLIENT_URL  = process.env.CLIENT_URL  || 'http://localhost:5173';
 process.env.PORT        = process.env.PORT || '8080';
 
@@ -52,7 +62,10 @@ app.use(cors({
 }));
 
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.set('io', io);
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+  setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
+}));
 
 // create folders safely
 ['uploads/avatars', 'uploads/server-icons'].forEach(dir => {
@@ -60,18 +73,13 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 });
 
 // ======================= MONGODB =======================
-// MONGO_URL must be set explicitly — no localhost fallback in production
-if (!process.env.MONGO_URL) {
-  console.error('❌ MONGO_URL is missing — set it in your environment variables');
-  process.exit(1);
-}
-
-mongoose.connect(process.env.MONGO_URL)
-  .then(() => console.log('✅ MongoDB connected'))
-  .catch(err => {
-    console.error('❌ MongoDB error:', err);
-    process.exit(1);
-  });
+const connectDatabase = async () => {
+  if (!DEMO) return mongoose.connect(process.env.MONGO_URL);
+  const { MongoMemoryServer } = require('mongodb-memory-server');
+  const memoryDb = await MongoMemoryServer.create();
+  await mongoose.connect(memoryDb.getUri());
+  await require('./seed').seed();
+};
 
 // ======================= ROUTES =======================
 app.use('/api/auth',     authRoutes);
@@ -87,7 +95,15 @@ app.use('/api/bots',     botRoutes);
 
 // ======================= HEALTH CHECK =======================
 app.get('/api/health', (_, res) => {
-  res.json({ status: 'OK', app: 'PASK' });
+  res.json({ status: 'OK', app: 'PASK', demo: DEMO });
+});
+
+// ======================= FRONTEND =======================
+// After `npm run build` in frontend/, this one server also serves the pages.
+const pages = path.join(__dirname, '../frontend/dist');
+app.use(express.static(pages));
+app.get(/^\/(?!api\/|uploads\/|socket\.io\/)/, (_, res, next) => {
+  res.sendFile(path.join(pages, 'index.html'), (err) => err && next());
 });
 
 // ======================= SOCKET INIT =======================
@@ -97,6 +113,9 @@ initBotGateway(io);
 // ======================= START SERVER =======================
 const PORT = process.env.PORT || 8080;
 
-httpServer.listen(PORT, () => {
-  console.log(`🚀 PASK running on :${PORT}`);
-});
+connectDatabase()
+  .then(() => httpServer.listen(PORT, () => console.log(`🚀 PASK running on :${PORT}`)))
+  .catch((err) => {
+    console.error('❌ Could not start:', err.message);
+    process.exit(1);
+  });

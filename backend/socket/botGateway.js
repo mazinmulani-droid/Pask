@@ -53,7 +53,7 @@ const initBotGateway = (io) => {
         const Channel = require('../models/Channel')
 
         const channel = await Channel.findById(channelId)
-        if (!channel) return
+        if (!channel || !await Bot.exists({ _id: bot._id, guilds: channel.server })) return
 
         const msg = await Message.create({
           content: content.trim(),
