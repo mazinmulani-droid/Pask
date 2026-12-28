@@ -88,8 +88,8 @@ export const DialogProvider = ({ children }) => {
                 style={{
                   padding: '8px 18px', fontSize: 12, fontWeight: 700,
                   fontFamily: 'var(--font-mono)',
-                  background: dialog.danger ? 'var(--err)' : 'var(--a)',
-                  color: dialog.danger ? '#fff' : 'var(--bg-0)',
+                  background: dialog.danger ? 'var(--err)' : 'var(--pri)',
+                  color: '#fff',
                   border: 'none', borderRadius: 'var(--r2)',
                   cursor: 'pointer', transition: 'opacity 0.1s',
                 }}

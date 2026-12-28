@@ -20,7 +20,7 @@ const Av = ({ src, name, size = 32, color = 'var(--a)', bg = 'var(--a-lo)', bord
       border:`1px solid ${isBot ? 'rgba(88,101,242,.35)' : border}`,
       display:'flex', alignItems:'center', justifyContent:'center',
       fontFamily:'var(--mono)', fontSize:Math.round(size*.32), fontWeight:700,
-      color: isBot ? '#7289da' : color,
+      color: isBot ? '#8891f2' : color,
       overflow:'hidden', flexShrink:0,
     }}>
       {toUrl(src)
@@ -76,7 +76,7 @@ const ConvoRow = ({ convo, active, unread, onClick, onClose }) => {
             {partner.username}
           </span>
           {isBot && (
-            <span style={{ fontSize:7, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#7289da', padding:'1px 4px', borderRadius:3, border:'1px solid rgba(88,101,242,.3)', letterSpacing:'.04em', flexShrink:0 }}>BOT</span>
+            <span style={{ fontSize:7, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#8891f2', padding:'1px 4px', borderRadius:3, border:'1px solid rgba(88,101,242,.3)', letterSpacing:'.04em', flexShrink:0 }}>BOT</span>
           )}
           {unread > 0 && (
             <span style={{ background:'var(--err)', color:'#fff', fontFamily:'var(--mono)', fontSize:8, fontWeight:800, padding:'1px 5px', borderRadius:8, flexShrink:0 }}>{unread > 99 ? '99+' : unread}</span>

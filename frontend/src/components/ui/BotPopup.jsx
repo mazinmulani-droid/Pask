@@ -20,7 +20,7 @@ const BotAv = ({ bot, size = 44 }) => {
       border: '1px solid rgba(88,101,242,.35)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontFamily: 'var(--mono)', fontSize: Math.round(size * .33), fontWeight: 700,
-      color: '#7289da', overflow: 'hidden', flexShrink: 0,
+      color: '#8891f2', overflow: 'hidden', flexShrink: 0,
     }}>
       {src
         ? <img src={src} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e=>e.target.style.display='none'}/>
@@ -80,7 +80,7 @@ const AddToServerModal = ({ bot, onClose }) => {
         <style>{`@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}`}</style>
 
         {/* Top bar */}
-        <div style={{ height: 4, background: 'linear-gradient(90deg,#5865f2,#7289da)' }}/>
+        <div style={{ height: 4, background: 'linear-gradient(90deg,#5865f2,#8891f2)' }}/>
 
         <div style={{ padding: '24px 22px 20px' }}>
 
@@ -112,7 +112,7 @@ const AddToServerModal = ({ bot, onClose }) => {
                 <div>
                   <div style={{ display:'flex', alignItems:'center', gap:7 }}>
                     <span style={{ fontFamily:'var(--mono)', fontWeight:700, fontSize:16, color:'var(--t0)' }}>{bot.name}</span>
-                    <span style={{ fontSize:9, fontFamily:'var(--mono)', fontWeight:700, padding:'2px 6px', borderRadius:4, background:'rgba(88,101,242,.25)', color:'#7289da', border:'1px solid rgba(88,101,242,.35)', letterSpacing:'.05em' }}>BOT</span>
+                    <span style={{ fontSize:9, fontFamily:'var(--mono)', fontWeight:700, padding:'2px 6px', borderRadius:4, background:'rgba(88,101,242,.25)', color:'#8891f2', border:'1px solid rgba(88,101,242,.35)', letterSpacing:'.05em' }}>BOT</span>
                   </div>
                   {bot.description && <div style={{ fontSize:12, color:'var(--t2)', marginTop:2 }}>{bot.description}</div>}
                 </div>
@@ -261,7 +261,7 @@ const BotCard = ({ bot, anchorRect, onClose }) => {
             <span style={{ fontFamily:'var(--mono)', fontWeight:700, fontSize:14, color:'var(--t0)' }}>{bot?.name}</span>
             <span style={{
               fontSize: 9, fontFamily:'var(--mono)', fontWeight:700,
-              background:'rgba(88,101,242,.25)', color:'#7289da',
+              background:'rgba(88,101,242,.25)', color:'#8891f2',
               padding:'1px 5px', borderRadius:3,
               border:'1px solid rgba(88,101,242,.35)',
               letterSpacing:'.05em',
@@ -288,7 +288,7 @@ const BotCard = ({ bot, anchorRect, onClose }) => {
           {/* Prefix */}
           {bot?.prefix && (
             <div style={{ fontFamily:'var(--mono)', fontSize:9, color:'var(--t2)', marginBottom:10 }}>
-              Prefix: <span style={{ color:'#7289da' }}>{bot.prefix}</span>
+              Prefix: <span style={{ color:'#8891f2' }}>{bot.prefix}</span>
             </div>
           )}
 
@@ -300,7 +300,7 @@ const BotCard = ({ bot, anchorRect, onClose }) => {
             <button
               className="btn btn-sm btn-ghost"
               onClick={() => { setShowAddModal(true) }}
-              style={{ color:'#7289da', borderColor:'rgba(88,101,242,.3)' }}
+              style={{ color:'#8891f2', borderColor:'rgba(88,101,242,.3)' }}
             >
               + Add to Server
             </button>

@@ -132,14 +132,14 @@ const DMChatArea = ({ conversation }) => {
         borderBottom: '1px solid var(--border)', background: 'var(--bg-secondary)', flexShrink: 0,
       }}>
         {other?.isBot ? (
-          <div style={{ width:32, height:32, borderRadius:'50%', background:'rgba(88,101,242,.2)', border:'1px solid rgba(88,101,242,.3)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--mono)', fontSize:11, fontWeight:700, color:'#7289da', overflow:'hidden', flexShrink:0 }}>
+          <div style={{ width:32, height:32, borderRadius:'50%', background:'rgba(88,101,242,.2)', border:'1px solid rgba(88,101,242,.3)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--mono)', fontSize:11, fontWeight:700, color:'#8891f2', overflow:'hidden', flexShrink:0 }}>
             {toUrl(other.avatar) ? <img src={toUrl(other.avatar)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }}/> : (other.name||'B').slice(0,2).toUpperCase()}
           </div>
         ) : (
           <Avatar user={other} size={32} />
         )}
         <span style={{ fontSize: 15, fontWeight: 600 }}>{other?.username}</span>
-        {other?.isBot && <span style={{ fontSize:9, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#7289da', padding:'2px 6px', borderRadius:3, border:'1px solid rgba(88,101,242,.35)', letterSpacing:'.05em' }}>BOT</span>}
+        {other?.isBot && <span style={{ fontSize:9, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#8891f2', padding:'2px 6px', borderRadius:3, border:'1px solid rgba(88,101,242,.35)', letterSpacing:'.05em' }}>BOT</span>}
         <span style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'capitalize' }}>
           · {other?.status || 'offline'}
         </span>
@@ -150,13 +150,13 @@ const DMChatArea = ({ conversation }) => {
         {messages.length === 0 && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--text-muted)' }}>
             {other?.isBot ? (
-              <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(88,101,242,.2)', border:'1px solid rgba(88,101,242,.35)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, fontWeight:800, color:'#7289da', overflow:'hidden' }}>
+              <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(88,101,242,.2)', border:'1px solid rgba(88,101,242,.35)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, fontWeight:800, color:'#8891f2', overflow:'hidden' }}>
                 {toUrl(other.avatar) ? <img src={toUrl(other.avatar)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }}/> : (other.name||'B').slice(0,2).toUpperCase()}
               </div>
             ) : (
               <Avatar user={other} size={64} />
             )}
-            <p style={{ fontSize: 14, marginTop: 8 }}>Start your conversation with <strong>{other?.username}</strong>{other?.isBot && <span style={{ marginLeft:5, fontSize:9, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#7289da', padding:'1px 5px', borderRadius:3, border:'1px solid rgba(88,101,242,.35)' }}>BOT</span>}</p>
+            <p style={{ fontSize: 14, marginTop: 8 }}>Start your conversation with <strong>{other?.username}</strong>{other?.isBot && <span style={{ marginLeft:5, fontSize:9, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#8891f2', padding:'1px 5px', borderRadius:3, border:'1px solid rgba(88,101,242,.35)' }}>BOT</span>}</p>
           </div>
         )}
         {groupedMessages.map(msg => (
@@ -248,7 +248,7 @@ const DMChatArea = ({ conversation }) => {
             onClick={sendMessage}
             disabled={!input.trim()}
             style={{
-              width: 32, height: 32, background: input.trim() ? 'var(--accent)' : 'var(--bg-hover)',
+              width: 32, height: 32, background: input.trim() ? 'var(--pri)' : 'var(--bg-hover)',
               borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center',
               justifyContent: 'center', fontSize: 16, color: input.trim() ? '#fff' : 'var(--text-muted)',
               transition: 'background 0.15s, color 0.15s', flexShrink: 0, cursor: input.trim() ? 'pointer' : 'not-allowed',

@@ -233,7 +233,7 @@ const styles = {
     fontFamily: 'var(--font)',
   },
   submitBtn: {
-    background: 'var(--accent)',
+    background: 'var(--pri)',
     border: 'none',
     borderRadius: 'var(--radius-md)',
     padding: '10px 24px',

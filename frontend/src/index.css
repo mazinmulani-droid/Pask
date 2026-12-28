@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700;800&display=swap');
 
 /* ══════════════════════════════════════════════════════════
    PASK — Discord-scale design system
@@ -12,19 +12,19 @@ img { display: block; }
 
 :root {
   /* ── Surfaces (Discord-dark palette) */
-  --s0: #0f0f0f;
-  --s1: #1a1a1e;
-  --s2: #222229;
-  --s3: #2a2a33;
-  --s4: #323240;
-  --s5: #3a3a47;
-  --s6: #42424f;
+  --s0: #17191c;
+  --s1: #1e2124;
+  --s2: #23272a;
+  --s3: #2c2f33;
+  --s4: #363a3f;
+  --s5: #40444b;
+  --s6: #50555f;
 
   /* ── Text */
-  --t0: #f2f3f5;
+  --t0: #ffffff;
   --t1: #b5bac1;
   --t2: #9ca1aa;
-  --t3: #8b9099;
+  --t3: #99aab5;
 
   /* ── Accent: white/bright */
   --a:    #ffffff;
@@ -33,24 +33,28 @@ img { display: block; }
   --a-hi: rgba(255,255,255,.18);
   --a-br: #e8e8e8;
 
+  /* ── Blurple: main buttons and "on" states only */
+  --pri:    #5865f2;
+  --pri-hi: #3442d9;
+
   /* ── Borders */
   --b:  rgba(255,255,255,.05);
   --bm: rgba(255,255,255,.09);
   --bh: rgba(255,255,255,.16);
 
   /* ── Semantic */
-  --ok:   #23a55a;
+  --ok:   #57f287;
   --warn: #f0b132;
   --err:  #f23f43;
   --info: #5865f2;
 
   /* ── Typography */
-  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --sans: 'Inter', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', monospace;
 
   /* ── Radii */
-  --r1: 4px;  --r2: 6px;  --r3: 8px;
-  --r4: 12px; --r5: 16px;
+  --r1: 4px;  --r2: 8px;  --r3: 12px;
+  --r4: 16px; --r5: 24px;
 
   /* ── Layout (Discord scale) */
   --rail-w: 72px;
@@ -177,7 +181,7 @@ html, body, #root {
   letter-spacing: .01em;
 }
 .rail-btn:hover { border-color: var(--bm); color: var(--t0); background: var(--s4); transform: scale(1.04); }
-.rail-btn.active { border-color: var(--a); color: var(--a); background: var(--a-lo); }
+.rail-btn.active { border-color: var(--pri); color: #fff; background: var(--pri); }
 .rail-btn.active::before {
   content: '';
   position: absolute; left: -9px; top: 50%;
@@ -526,7 +530,7 @@ html, body, #root {
   background: var(--a-lo); color: var(--t0); flex-shrink: 0;
   transition: all .14s;
 }
-.input-send:hover:not(:disabled) { background: var(--a); color: var(--s0); }
+.input-send:hover:not(:disabled) { background: var(--pri); color: #fff; }
 .input-send:disabled { opacity:.25; cursor:not-allowed; }
 
 /* ══════════════════════════════════════════════════════════
@@ -551,8 +555,8 @@ html, body, #root {
 .field label { display:block; font-family:var(--mono); font-size:11px; font-weight:700; color:var(--t2); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
 .field input { width:100%; padding:11px 14px; background:var(--s2); border:1px solid var(--b); border-radius:var(--r2); color:var(--t0); font-size:15px; outline:none; transition:border-color .15s; }
 .field input:focus { border-color:var(--bh); }
-.btn-pri { width:100%; padding:11px; background:var(--a); color:var(--s0); font-size:15px; font-weight:700; border-radius:var(--r2); transition:opacity .14s; letter-spacing:-.01em; }
-.btn-pri:hover { opacity:.9; }
+.btn-pri { width:100%; padding:11px; background:var(--pri); color:#fff; font-size:15px; font-weight:700; border-radius:var(--r2); transition:opacity .14s; letter-spacing:-.01em; }
+.btn-pri:hover { background:var(--pri-hi); }
 .btn-pri:disabled { opacity:.35; cursor:not-allowed; }
 .auth-switch { text-align:center; margin-top:14px; font-size:13px; color:var(--t2); }
 .auth-switch span { color:var(--t0); cursor:pointer; }
@@ -609,8 +613,8 @@ html, body, #root {
 .btn:not(:disabled):active { transform:scale(.97); }
 .btn:disabled { opacity:.35; cursor:not-allowed; }
 
-.btn-amber  { background:var(--a); color:var(--s0); border-color:var(--a); font-weight:700; }
-.btn-amber:not(:disabled):hover { background:var(--a-br); border-color:var(--a-br); }
+.btn-amber  { background:var(--pri); color:#fff; border-color:var(--pri); font-weight:700; }
+.btn-amber:not(:disabled):hover { background:var(--pri-hi); border-color:var(--pri-hi); }
 .btn-ghost  { background:var(--s4); color:var(--t1); border-color:var(--bm); }
 .btn-ghost:not(:disabled):hover { background:var(--s5); color:var(--t0); border-color:var(--bh); }
 .btn-danger { background:rgba(242,63,67,.1); color:var(--err); border-color:rgba(242,63,67,.25); }

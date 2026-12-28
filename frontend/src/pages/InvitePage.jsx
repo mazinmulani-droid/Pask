@@ -63,7 +63,7 @@ export default function InvitePage() {
         <style>{`@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}`}</style>
 
         {/* Top bar */}
-        <div style={{ height: 6, background: loading ? '#3a3c41' : error ? '#f23f43' : 'linear-gradient(90deg,#5865f2,#7289da)' }}/>
+        <div style={{ height: 6, background: loading ? '#3a3c41' : error ? '#f23f43' : 'linear-gradient(90deg,#5865f2,#8891f2)' }}/>
 
         <div style={{ padding: '36px 32px 32px' }}>
 
@@ -142,13 +142,13 @@ export default function InvitePage() {
                 style={{
                   width:'100%', padding:'13px',
                   borderRadius:8, border:'none',
-                  background: joining ? '#4752c4' : '#5865f2',
+                  background: joining ? '#3442d9' : '#5865f2',
                   color:'#fff', fontSize:15, fontWeight:700,
                   cursor: joining ? 'not-allowed' : 'pointer',
                   transition:'background .15s',
                   letterSpacing:'-.01em',
                 }}
-                onMouseEnter={e=>{ if(!joining) e.currentTarget.style.background='#4752c4' }}
+                onMouseEnter={e=>{ if(!joining) e.currentTarget.style.background='#3442d9' }}
                 onMouseLeave={e=>{ if(!joining) e.currentTarget.style.background='#5865f2' }}
               >
                 {joining ? 'Joining…' : info?.isMember ? 'Open Server' : 'Accept Invite & Join Server'}

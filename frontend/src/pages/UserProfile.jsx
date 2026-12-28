@@ -292,7 +292,7 @@ console.log(\`🤖 Starting ${bot.name} (prefix: "\${PREFIX}")...\`)
               <div style={{ padding:'14px 16px', display:'flex', alignItems:'center', gap:12, borderBottom:'1px solid var(--b)' }}>
                 {/* Avatar — clickable to upload */}
                 <label htmlFor={`bot-av-${bot._id}`} style={{ cursor:'pointer', flexShrink:0 }} title="Change avatar">
-                  <div style={{ width:44, height:44, borderRadius:'50%', background: bot.avatar ? 'transparent' : 'rgba(88,101,242,.18)', border:'1px solid rgba(88,101,242,.35)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--mono)', fontSize:16, fontWeight:700, color:'#7289da', overflow:'hidden', position:'relative' }}>
+                  <div style={{ width:44, height:44, borderRadius:'50%', background: bot.avatar ? 'transparent' : 'rgba(88,101,242,.18)', border:'1px solid rgba(88,101,242,.35)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--mono)', fontSize:16, fontWeight:700, color:'#8891f2', overflow:'hidden', position:'relative' }}>
                     {bot.avatar
                       ? <img src={toUrl(bot.avatar)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e=>e.target.style.display='none'}/>
                       : bot.name?.[0]?.toUpperCase()

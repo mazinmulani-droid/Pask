@@ -17,7 +17,7 @@ const Avatar = ({ user, size = 36, isBot = false, botData = null }) => {
     : (user?.username || '??').slice(0, 2).toUpperCase()
   const bg = isBot ? 'rgba(88,101,242,.22)' : (user?.bannerColor || 'var(--s5)')
   const borderCol = isBot ? 'rgba(88,101,242,.4)' : 'var(--bm)'
-  const color = isBot ? '#7289da' : 'var(--t0)'
+  const color = isBot ? '#8891f2' : 'var(--t0)'
   return (
     <div style={{
       width: size, height: size, borderRadius: '50%',
@@ -83,7 +83,7 @@ const InviteEmbed = ({ code }) => {
       width: 420, maxWidth: '100%',
       display: 'flex', flexDirection: 'column', gap: 12,
     }}>
-      <div style={{ fontSize:11, fontWeight:700, color:'#7289da', letterSpacing:'.08em', textTransform:'uppercase' }}>
+      <div style={{ fontSize:11, fontWeight:700, color:'#8891f2', letterSpacing:'.08em', textTransform:'uppercase' }}>
         Server Invite
       </div>
       <div style={{ display:'flex', alignItems:'center', gap:12 }}>
@@ -121,7 +121,7 @@ const InviteEmbed = ({ code }) => {
             cursor: joining ? 'not-allowed' : 'pointer',
             transition:'background .15s',
           }}
-          onMouseEnter={e=>{ if(!joining&&!joined) e.currentTarget.style.background=info.isMember?'var(--s6)':'#4752c4' }}
+          onMouseEnter={e=>{ if(!joining&&!joined) e.currentTarget.style.background=info.isMember?'var(--s6)':'#3442d9' }}
           onMouseLeave={e=>{ if(!joining&&!joined) e.currentTarget.style.background=info.isMember?'var(--s5)':'#5865f2' }}
         >
           {joined ? 'Joined ✓' : joining ? '…' : info.isMember ? 'Open' : 'Join'}
@@ -151,7 +151,7 @@ const MessageContent = ({ content }) => {
         p.type === 'text'
           ? <span key={i} style={styles.msgText}>{p.text}</span>
           : <div key={i}>
-              <span style={{ ...styles.msgText, color:'#7289da', cursor:'pointer' }}>{p.raw}</span>
+              <span style={{ ...styles.msgText, color:'#8891f2', cursor:'pointer' }}>{p.raw}</span>
               <InviteEmbed code={p.code}/>
             </div>
       )}
@@ -210,7 +210,7 @@ const MessageItem = ({ msg, isOwn, onDelete, onEdit, onReact }) => {
               </span>
               <span style={{
                 fontSize: 9, fontFamily: 'var(--mono)', fontWeight: 700,
-                background: 'rgba(88,101,242,.25)', color: '#7289da',
+                background: 'rgba(88,101,242,.25)', color: '#8891f2',
                 padding: '1px 5px', borderRadius: 3,
                 border: '1px solid rgba(88,101,242,.35)',
                 letterSpacing: '.05em',
@@ -545,7 +545,7 @@ const ChatArea = ({ channel, server }) => {
             onClick={handleSend}
             disabled={!input.trim()}
             style={{ ...styles.sendBtn, opacity: input.trim() ? 1 : 0.3 }}
-            onMouseEnter={e => { if (input.trim()) e.currentTarget.style.background = 'var(--a)'; e.currentTarget.style.color = 'var(--s0)' }}
+            onMouseEnter={e => { if (input.trim()) e.currentTarget.style.background = 'var(--pri)'; e.currentTarget.style.color = '#fff' }}
             onMouseLeave={e => { e.currentTarget.style.background = 'var(--a-lo)'; e.currentTarget.style.color = 'var(--t0)' }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -562,13 +562,13 @@ const styles = {
   container: {
     flex: 1, display: 'flex', flexDirection: 'column',
     height: '100%', overflow: 'hidden',
-    background: 'var(--s5)',
+    background: 'var(--s3)',
   },
   header: {
     height: 56, borderBottom: '1px solid var(--b)',
     padding: '0 20px',
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    flexShrink: 0, background: 'var(--s5)',
+    flexShrink: 0, background: 'var(--s3)',
     boxShadow: '0 1px 0 rgba(0,0,0,.3)',
   },
   channelName: { fontWeight: 700, fontSize: 16, color: 'var(--t0)', letterSpacing: '-.015em' },
@@ -657,7 +657,7 @@ const styles = {
   inputArea: { padding: '0 16px 18px', flexShrink: 0 },
   inputWrapper: {
     display: 'flex', alignItems: 'center', gap: 8,
-    background: 'var(--s6)', borderRadius: 10,
+    background: 'var(--s5)', borderRadius: 10,
     padding: '10px 16px', border: '1px solid var(--bm)',
     transition: 'border-color .15s',
   },

@@ -39,7 +39,7 @@ const BotAv = ({ bot, size = 28 }) => {
         width:size, height:size, fontSize:Math.round(size*.32),
         background: 'rgba(88,101,242,.18)',
         borderColor: 'rgba(88,101,242,.35)',
-        color: '#7289da',
+        color: '#8891f2',
       }}>
         {avatarUrl
           ? <img src={avatarUrl} alt="" onError={e=>e.target.style.display='none'}/>
@@ -108,7 +108,7 @@ const MembersSidebar = ({ members = [], bots = [] }) => {
           </span>
           <span style={{
             fontSize:8, fontFamily:'var(--mono)', fontWeight:700,
-            background:'rgba(88,101,242,.25)', color:'#7289da',
+            background:'rgba(88,101,242,.25)', color:'#8891f2',
             padding:'1px 5px', borderRadius:3,
             border:'1px solid rgba(88,101,242,.35)',
             flexShrink:0, letterSpacing:'.05em',

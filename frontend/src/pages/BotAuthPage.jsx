@@ -90,7 +90,7 @@ export default function BotAuthPage() {
         `}</style>
 
         {/* Top accent bar */}
-        <div style={{ height: 5, background: loading ? '#3a3c41' : error && !bot ? '#f23f43' : 'linear-gradient(90deg,#5865f2,#7289da)' }}/>
+        <div style={{ height: 5, background: loading ? '#3a3c41' : error && !bot ? '#f23f43' : 'linear-gradient(90deg,#5865f2,#8891f2)' }}/>
 
         <div style={{ padding: '32px 28px 28px' }}>
 
@@ -139,7 +139,7 @@ export default function BotAuthPage() {
                 {/* Bot avatar */}
                 <div style={{
                   width: 80, height: 80, borderRadius: '50%',
-                  background: toUrl(bot.avatar) ? 'transparent' : 'linear-gradient(135deg,#5865f2,#7289da)',
+                  background: toUrl(bot.avatar) ? 'transparent' : 'linear-gradient(135deg,#5865f2,#8891f2)',
                   border: '3px solid rgba(255,255,255,.1)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 32, fontWeight: 800, color: '#fff',
@@ -157,7 +157,7 @@ export default function BotAuthPage() {
                   <span style={{ fontSize:22, fontWeight:800, color:'#f2f3f5', letterSpacing:'-.02em' }}>{bot.name}</span>
                   <span style={{
                     fontSize: 10, fontWeight:700, padding:'2px 6px', borderRadius:4,
-                    background:'rgba(88,101,242,.3)', color:'#7289da',
+                    background:'rgba(88,101,242,.3)', color:'#8891f2',
                     border:'1px solid rgba(88,101,242,.4)', letterSpacing:'.06em',
                   }}>BOT</span>
                 </div>
@@ -169,7 +169,7 @@ export default function BotAuthPage() {
                 )}
 
                 <div style={{ fontSize:11, color:'#6d6f78', marginTop:6, fontFamily:'monospace' }}>
-                  by {bot.owner?.username || 'Unknown'} · prefix: <span style={{ color:'#7289da' }}>{bot.prefix}</span>
+                  by {bot.owner?.username || 'Unknown'} · prefix: <span style={{ color:'#8891f2' }}>{bot.prefix}</span>
                 </div>
               </div>
 
@@ -284,7 +284,7 @@ export default function BotAuthPage() {
                   onClick={handleAdd}
                   disabled={adding || !selectedId || eligible.length === 0}
                   style={{ ...btnStyle('#5865f2'), flex:2, opacity: (!selectedId || eligible.length === 0) ? .55 : 1 }}
-                  onMouseEnter={e => { if (selectedId && !adding) e.currentTarget.style.background = '#4752c4' }}
+                  onMouseEnter={e => { if (selectedId && !adding) e.currentTarget.style.background = '#3442d9' }}
                   onMouseLeave={e => { if (selectedId && !adding) e.currentTarget.style.background = '#5865f2' }}
                 >
                   {adding ? 'Adding…' : `Authorize`}

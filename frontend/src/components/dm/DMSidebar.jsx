@@ -118,7 +118,7 @@ const DMSidebar = ({ activeConversationId, onSelectConversation }) => {
               }}
             >
               {o.isBot ? (
-                <div style={{ width:30, height:30, borderRadius:'50%', background:'rgba(88,101,242,.2)', border:'1px solid rgba(88,101,242,.3)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--mono)', fontSize:10, fontWeight:700, color:'#7289da', overflow:'hidden', flexShrink:0 }}>
+                <div style={{ width:30, height:30, borderRadius:'50%', background:'rgba(88,101,242,.2)', border:'1px solid rgba(88,101,242,.3)', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--mono)', fontSize:10, fontWeight:700, color:'#8891f2', overflow:'hidden', flexShrink:0 }}>
                   {toUrl(o.avatar) ? <img src={toUrl(o.avatar)} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }}/> : (o.name||'B').slice(0,2).toUpperCase()}
                 </div>
               ) : (
@@ -127,7 +127,7 @@ const DMSidebar = ({ activeConversationId, onSelectConversation }) => {
               <div className="dmsb-row-info">
                 <div className="dmsb-row-name" style={{ display:'flex', alignItems:'center', gap:5 }}>
                   {o.username || o.name}
-                  {o.isBot && <span style={{ fontSize:8, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#7289da', padding:'1px 4px', borderRadius:3, border:'1px solid rgba(88,101,242,.3)', letterSpacing:'.05em' }}>BOT</span>}
+                  {o.isBot && <span style={{ fontSize:8, fontFamily:'var(--mono)', fontWeight:700, background:'rgba(88,101,242,.25)', color:'#8891f2', padding:'1px 4px', borderRadius:3, border:'1px solid rgba(88,101,242,.3)', letterSpacing:'.05em' }}>BOT</span>}
                 </div>
                 {c.lastMessage && (
                   <div className="dmsb-row-last">{c.lastMessage.content}</div>

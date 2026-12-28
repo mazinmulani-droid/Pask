@@ -30,8 +30,8 @@ const Toggle = ({ on, onChange }) => (
     onClick={() => onChange(!on)}
     style={{
       width: 34, height: 18, borderRadius: 9, flexShrink: 0,
-      background: on ? 'var(--a)' : 'var(--s5)',
-      border: '1px solid ' + (on ? 'var(--a)' : 'var(--bm)'),
+      background: on ? 'var(--pri)' : 'var(--s5)',
+      border: '1px solid ' + (on ? 'var(--pri)' : 'var(--bm)'),
       position: 'relative', cursor: 'pointer',
       transition: 'background .18s, border-color .18s',
     }}

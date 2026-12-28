@@ -21,7 +21,7 @@ const Av = ({ src, name, size=32, status=null, isBot=false, color='var(--a)', bg
       border:`1.5px solid ${isBot ? 'rgba(88,101,242,.4)' : 'var(--bm)'}`,
       display:'flex', alignItems:'center', justifyContent:'center',
       fontFamily:'var(--mono)', fontSize:Math.round(size*.32), fontWeight:700,
-      color: isBot ? '#7289da' : color, overflow:'hidden',
+      color: isBot ? '#8891f2' : color, overflow:'hidden',
     }}>
       {toUrl(src)
         ? <img src={toUrl(src)} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}} onError={e=>e.target.style.display='none'}/>
@@ -160,7 +160,7 @@ const MessagesPanel = ({ onClose }) => {
       <div style={{flex:1,overflowY:'auto',padding:'0 12px'}}>
         {results.length === 0 && q.trim() === '' && (
           <div style={{textAlign:'center',padding:'40px 16px'}}>
-            <div style={{width:64,height:64,borderRadius:16,background:'linear-gradient(135deg,#5865f2,#7289da)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 14px',boxShadow:'0 4px 20px rgba(88,101,242,.4)'}}>
+            <div style={{width:64,height:64,borderRadius:16,background:'linear-gradient(135deg,#5865f2,#8891f2)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 14px',boxShadow:'0 4px 20px rgba(88,101,242,.4)'}}>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16" stroke="none"/><path d="M12 7v.01M12 11v6" stroke="white" strokeWidth="2" strokeLinecap="round" fill="none"/></svg>
             </div>
             <div style={{fontFamily:'var(--mono)',fontSize:14,fontWeight:700,color:'var(--t0)',marginBottom:6}}>No friends found</div>
@@ -178,7 +178,7 @@ const MessagesPanel = ({ onClose }) => {
         ))}
       </div>
       <div style={{padding:'12px',borderTop:'1px solid var(--b)'}}>
-        <button onClick={()=>results.length>0&&openDM(results[0]._id)} style={{width:'100%',padding:'10px',borderRadius:'var(--r2)',background:results.length>0?'var(--a)':'var(--s4)',border:'none',cursor:results.length>0?'pointer':'default',fontFamily:'var(--mono)',fontSize:13,fontWeight:700,color:results.length>0?'#fff':'var(--t2)',transition:'background .12s'}}>
+        <button onClick={()=>results.length>0&&openDM(results[0]._id)} style={{width:'100%',padding:'10px',borderRadius:'var(--r2)',background:results.length>0?'var(--pri)':'var(--s4)',border:'none',cursor:results.length>0?'pointer':'default',fontFamily:'var(--mono)',fontSize:13,fontWeight:700,color:results.length>0?'#fff':'var(--t2)',transition:'background .12s'}}>
           Create
         </button>
       </div>
@@ -212,7 +212,7 @@ const MessagesPanel = ({ onClose }) => {
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{display:'flex',alignItems:'center',gap:6}}>
                     <span style={{fontFamily:'var(--mono)',fontSize:13,fontWeight:600,color:'var(--t0)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{partner.username}</span>
-                    {partner.isBot && <span style={{fontSize:7,fontFamily:'var(--mono)',fontWeight:700,background:'rgba(88,101,242,.25)',color:'#7289da',padding:'1px 4px',borderRadius:3,border:'1px solid rgba(88,101,242,.3)'}}>BOT</span>}
+                    {partner.isBot && <span style={{fontSize:7,fontFamily:'var(--mono)',fontWeight:700,background:'rgba(88,101,242,.25)',color:'#8891f2',padding:'1px 4px',borderRadius:3,border:'1px solid rgba(88,101,242,.3)'}}>BOT</span>}
                   </div>
                   {c.lastMessage?.content && <div style={{fontFamily:'var(--mono)',fontSize:11,color:'var(--t2)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{c.lastMessage.content.slice(0,36)}</div>}
                 </div>
