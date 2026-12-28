@@ -61,6 +61,8 @@ router.put('/:id', auth, async (req, res) => {
     if (!message) return res.status(404).json({ message: 'Message not found' });
     if (String(message.author) !== req.user._id.toString())
       return res.status(403).json({ message: 'Cannot edit others messages' });
+    if (!await getChannelFor(req.user._id, message.channel))
+      return res.status(403).json({ message: 'Access denied' });
 
     message.content = req.body.content;
     message.editedAt = new Date();
@@ -79,6 +81,8 @@ router.delete('/:id', auth, async (req, res) => {
     if (!message) return res.status(404).json({ message: 'Message not found' });
     if (String(message.author) !== req.user._id.toString())
       return res.status(403).json({ message: 'Cannot delete others messages' });
+    if (!await getChannelFor(req.user._id, message.channel))
+      return res.status(403).json({ message: 'Access denied' });
 
     message.isDeleted = true;
     await message.save();

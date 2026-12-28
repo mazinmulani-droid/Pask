@@ -101,6 +101,29 @@ test('a banned person loses access at once, also to live messages', async () => 
   assert.strictEqual((await call(mira, `/servers/join/${support.inviteCode}`, 'POST')).status, 403);
 });
 
+for (const [name, action] of [['kael', 'kick'], ['zara', 'ban']]) {
+  test(`after a ${action}, old messages can no longer be changed`, async () => {
+    const person = await login(name);
+    const socket = await connect(person);
+    const { data: old } = await call(person, '/messages', 'POST', { content: 'original', channelId: general._id });
+    const now = async () => (await call(nova, `/messages/channel/${general._id}`)).data.find((m) => m._id === old._id)?.content;
+
+    // a member may edit their own message, both ways
+    assert.strictEqual((await call(person, `/messages/${old._id}`, 'PUT', { content: 'edit 1' })).status, 200);
+    socket.emit('message:edit', { messageId: old._id, content: 'edit 2' });
+    await wait(300);
+    assert.strictEqual(await now(), 'edit 2');
+
+    assert.strictEqual((await call(nova, `/roles/${action}/${support._id}/${person.user._id}`, 'POST', {})).status, 200);
+    const edit = await call(person, `/messages/${old._id}`, 'PUT', { content: 'changed' });
+    const remove = await call(person, `/messages/${old._id}`, 'DELETE');
+    socket.emit('message:edit', { messageId: old._id, content: 'changed' });
+    socket.emit('message:delete', { messageId: old._id });
+    await wait(300);
+    assert.deepStrictEqual([edit.status, remove.status, await now()], [403, 403, 'edit 2']);
+  });
+}
+
 test('an upload never keeps a dangerous file ending', async () => {
   const form = new FormData();
   form.append('avatar', new Blob(['<script>'], { type: 'image/png' }), 'page.html');

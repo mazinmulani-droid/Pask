@@ -79,6 +79,7 @@ const initializeSocket = (io) => {
       try {
         const message = await Message.findById(data.messageId);
         if (!message || String(message.author) !== userId) return;
+        if (!await getChannelFor(userId, message.channel)) return;
         message.isDeleted = true;
         await message.save();
         io.to(`channel:${message.channel}`).emit('message:deleted', { messageId: data.messageId });
@@ -91,6 +92,7 @@ const initializeSocket = (io) => {
       try {
         const message = await Message.findById(data.messageId);
         if (!message || String(message.author) !== userId) return;
+        if (!await getChannelFor(userId, message.channel)) return;
         message.content = data.content;
         message.editedAt = new Date();
         await message.save();
